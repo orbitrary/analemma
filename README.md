@@ -53,14 +53,20 @@ A personal upload takes priority with or without a style in the URL. For a PNG o
 
 ## Run the website
 
-Install PHP 8.4.1 or newer with DOM, GD (PNG and JPEG), mbstring, OpenSSL, PDO SQLite and ZIP. Install Composer, Symfony CLI and [resvg](https://github.com/linebender/resvg/releases) on your `PATH`.
+Use PHP 8.4.1 or newer with DOM, GD (PNG and JPEG), mbstring, OpenSSL, PDO SQLite and ZIP.
+
+**On a server**, download `analemma.zip` from a successful [Checks run](https://github.com/orbitrary/analemma/actions/workflows/checks.yml), extract it including hidden files and let PHP write to `var/`. The package includes production dependencies and repairs a damaged autoloader automatically.
+
+Apache 2.4 can serve the extracted directory directly if it honors the supplied `.htaccess` and has `mod_rewrite` enabled. Otherwise use `public/` as the web root. See the [deployment guide](docs/Web-service.md#deploy-analemma) before exposing the site.
+
+**For local development**, install Composer and Symfony CLI, then run these commands from a source checkout.
 
 ~~~sh
 composer install
 symfony serve
 ~~~
 
-Open the address printed by Symfony CLI. The website supports English and German. To [add a language](docs/Web-service.md#add-a-language), translate a YAML catalogue.
+Open the site. Analemma [sets up image rendering](docs/Web-service.md#image-rendering) automatically, with ImageMagick and PHP GD as fallbacks. The website supports English and German. To [add a language](docs/Web-service.md#add-a-language), translate a YAML catalogue.
 
 1. [Set up the first administrator](docs/Web-service.md#first-administrator) at `/login` with your email address and `APP_SECRET`. If you leave `APP_SECRET` unset, Analemma generates it in `var/storage/settings.json` on first use. Choose a separate password to finish setup.
 2. Open `/admin` to configure OAuth, the default style and the [public address](docs/Web-service.md#public-address). Image links use the current address unless you set `ANALEMMA_PUBLIC_URL`.

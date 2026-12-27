@@ -8,10 +8,19 @@ use Orbitrary\Analemma\Style\StyleArchive;
 use Orbitrary\Analemma\Style\StylePack;
 use Orbitrary\Analemma\Style\Styles;
 use Orbitrary\Analemma\Tests\Account\BrowserCase;
+use Orbitrary\Analemma\Web\PngRenderer;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final class AdminTest extends BrowserCase
 {
+    public function testReportsTheRendererUsedByTheWebWorker(): void
+    {
+        self::getContainer()->set(PngRenderer::class, new PngRenderer('gd'));
+        $this->setupAdmin();
+        self::assertSelectorTextContains('[data-renderer="gd"]', 'PHP GD');
+        self::assertSelectorTextContains('label[for="ANALEMMA_RESVG_BINARY"]', 'ANALEMMA_RESVG_BINARY');
+    }
+
     public function testOneSuitOrbitCopyCanBePublishedAndAcceptsPngEdits(): void
     {
         $this->setupAdmin();

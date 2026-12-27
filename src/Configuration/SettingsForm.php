@@ -6,6 +6,7 @@ namespace Orbitrary\Analemma\Configuration;
 
 use InvalidArgumentException;
 use Orbitrary\Analemma\Database;
+use Orbitrary\Analemma\Rendering\Resvg;
 use Orbitrary\Analemma\Style\Styles;
 use Orbitrary\Analemma\Style\StyleVisibility;
 use Orbitrary\Analemma\Update\UpdateCheck;
@@ -119,8 +120,7 @@ final readonly class SettingsForm
             'OIDC_ISSUER' => $value === '' || (EndpointUrl::https($value) && !str_contains($value, '?')),
             'ANALEMMA_UPDATE_URL' => $value === '' || EndpointUrl::https($value),
             'ANALEMMA_UPDATE_CHANNEL' => UpdateCheck::forBuild('1.0.0', $value) !== null,
-            'ANALEMMA_RESVG_BINARY' => $value === 'resvg' || (str_starts_with($value, '/')
-                && basename($value) === 'resvg' && is_executable($value) && is_file($value)),
+            'ANALEMMA_RESVG_BINARY' => Resvg::validSetting($value),
             'ANALEMMA_DB_PATH' => $this->privatePath($value)
                 && str_ends_with($value, '.sqlite') && !file_exists($value),
             'ANALEMMA_CACHE_DIR' => $this->privatePath($value) && is_dir($value) && is_writable($value),

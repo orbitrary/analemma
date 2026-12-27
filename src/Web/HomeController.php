@@ -23,8 +23,11 @@ final class HomeController extends AbstractController
     }
 
     #[Route('/', name: 'home', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request, PngRenderer $renderer): Response
     {
+        if ($request->isMethod('GET')) {
+            $renderer->prepare();
+        }
         $manual = $request->isMethod('POST') && ($request->request->all()['check'] ?? null) === 'updates';
         $query = $request->query->all();
         $user = $this->account->current();

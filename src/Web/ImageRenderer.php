@@ -13,6 +13,14 @@ final readonly class ImageRenderer
     {
     }
 
+    /** A settings change must also refresh the public image and its ETag. Never run setup for HEAD. */
+    public function cacheKey(ImageSource $source, string $format, int $size): string
+    {
+        $mode = $source->format === 'svg' && $format !== 'svg' ? $this->png->binary : '';
+
+        return hash('sha256', "image-v3\0$source->format\0$format\0$size\0$mode\0" . $source->data);
+    }
+
     public function render(ImageSource $source, string $format, int $size): string
     {
         if ($format === 'svg') {

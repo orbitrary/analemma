@@ -13,11 +13,6 @@ final readonly class ImageSource
     {
     }
 
-    public function key(string $format, int $size): string
-    {
-        return hash('sha256', "image-v2\0$this->format\0$format\0$size\0" . $this->data);
-    }
-
     public function svg(int $size): string
     {
         $sizeAttributes = 'width="' . $size . '" height="' . $size . '"';

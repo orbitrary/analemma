@@ -20,7 +20,7 @@ The [image API](Web-service.md#image-api) supports SVG, PNG and JPEG for every s
 
 ## Render in PHP
 
-After `composer install`, run the [PHP example](examples/orbit.php) from the project root. It fixes Comet, the Lynx suit, a transparent visor and the scarf. Change the seed for another background, direction and pair of colors. The example writes one image to standard output. PNG and JPEG require the [resvg executable](Web-service.md#run-locally).
+After `composer install`, run the [PHP example](examples/orbit.php) from the project root. It fixes Comet, the Lynx suit, a transparent visor and the scarf. Change the seed for another background, direction and pair of colors. The example writes one image to standard output. PNG and JPEG use resvg if available on the process path, then [ImageMagick or PHP GD](Web-service.md#image-rendering).
 
 ~~~sh
 php docs/examples/orbit.php sunrise svg > /tmp/crew.svg

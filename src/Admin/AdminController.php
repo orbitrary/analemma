@@ -11,6 +11,7 @@ use Orbitrary\Analemma\Style\InvalidLayer;
 use Orbitrary\Analemma\Style\StyleArchive;
 use Orbitrary\Analemma\Style\StylePack;
 use Orbitrary\Analemma\Style\Styles;
+use Orbitrary\Analemma\Web\PngRenderer;
 use Orbitrary\Analemma\Web\PublicUrls;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -26,6 +27,7 @@ final class AdminController extends AbstractController
         private readonly SettingsForm $settings,
         private readonly Styles $styles,
         private readonly PublicUrls $urls,
+        private readonly PngRenderer $renderer,
     ) {
     }
 
@@ -211,6 +213,7 @@ final class AdminController extends AbstractController
 
         return $this->render('admin.html.twig', [
             'fields' => $this->settings->fields(),
+            'renderer' => $this->renderer->status(),
             'missing_mail_url' => $this->settings->missingMailUrl(),
             'urls' => $this->urls,
             'policy' => $this->styles->visibility(),

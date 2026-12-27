@@ -5,6 +5,7 @@
     <file>config</file>
     <file>public/index.php</file>
     <file>bin/console</file>
+    <file>bin/bootstrap.php</file>
     <file>bin/analemma</file>
     <arg name="extensions" value="php"/>
     <rule ref="PSR12"/>

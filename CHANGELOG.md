@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- Build a production ZIP with installed dependencies, an offline recovery copy and a bundled Composer fallback. Check both recovery paths in CI.
+- Support Apache installations with either the project directory or `public/` as the document root. Route image URLs to Symfony and keep private files inaccessible.
+- Find or download a verified resvg binary automatically. Fall back to ImageMagick with librsvg or PHP GD for PNG and JPEG, including Orbit. Show the active renderer and diagnostic details in the admin area and add `php bin/console analemma:setup` to retry setup.
+
 ### v0.2.3
 
 #### Changed

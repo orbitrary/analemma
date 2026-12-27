@@ -1,0 +1,5 @@
+# Apache 2.4 with public/ as the document root.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+FallbackResource /index.php

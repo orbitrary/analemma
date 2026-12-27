@@ -70,7 +70,7 @@ final readonly class AvatarController
         }
 
         // Any string may become an account alias between requests. Revalidate against the current content.
-        $key = $source->key($format, $image->size);
+        $key = $this->renderer->cacheKey($source, $format, $image->size);
         $response->setPublic()->setMaxAge(0)->setEtag($key, weak: true);
         $response->headers->addCacheControlDirective('must-revalidate');
         if (!$response->isNotModified($request) && !$request->isMethod('HEAD')) {

@@ -26,7 +26,7 @@ final class Settings implements EnvVarLoaderInterface
         'OIDC_REQUIRE_VERIFIED_EMAIL' => '1',
         'ANALEMMA_UPDATE_CHANNEL' => 'dev',
         'ANALEMMA_UPDATE_URL' => 'https://docs.aavion.dev/versions.json',
-        'ANALEMMA_RESVG_BINARY' => 'resvg',
+        'ANALEMMA_RESVG_BINARY' => 'auto',
         'ANALEMMA_CACHE_DIR' => '%kernel.share_dir%/pools/app',
         'ANALEMMA_DB_PATH' => '%kernel.project_dir%/var/storage/analemma.sqlite',
         'APP_SECRET' => '',

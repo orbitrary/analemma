@@ -42,12 +42,12 @@ An address or alias resolves to its owner's uploaded picture or saved generator 
 ### Responses and cache
 
 - Images allow cross-origin embedding and anonymous CORS. `HEAD` returns headers without rasterization. A fixed request includes a weak `ETag`. Clients must revalidate before reuse. `If-None-Match` can return `304` while the underlying image is unchanged.
-- Random requests skip both the server cache and HTTP storage. For fixed inputs, the server caches each combination of source artwork, output format and size for 24 hours. Changing the artwork gives it a new cache key.
+- Random requests skip both the server cache and HTTP storage. For fixed inputs, the server caches each combination of source artwork, output format and size for 24 hours. Changing the artwork gives it a new cache key. Changing the configured renderer also refreshes PNG and JPEG images drawn from SVG.
 - Invalid input returns `400`, an unknown or disabled style or an unknown extension returns `404` and a rasterizer failure returns `503` with `Retry-After: 30`. A mismatched personal image format is a successful blank image, as described below.
 
 ## Run locally
 
-Install PHP 8.4.1 or newer with DOM, GD with PNG and JPEG support, mbstring, OpenSSL, PDO SQLite and ZIP. Install Composer, Symfony CLI and the [resvg executable](https://github.com/linebender/resvg/releases). Use resvg 0.51.0 to match CI. Put it on the PHP worker's `PATH` or set `ANALEMMA_RESVG_BINARY` to its absolute path.
+Install PHP 8.4.1 or newer with DOM, GD with PNG and JPEG support, mbstring, OpenSSL, PDO SQLite and ZIP. For a development checkout, install Composer and Symfony CLI.
 
 ~~~sh
 composer install
@@ -65,6 +65,16 @@ curl -fsS 'http://127.0.0.1:8000/rover/avatar.jpg?size=96' -o /tmp/avatar.jpg
 curl -fsS 'http://127.0.0.1:8000/orbit/avatar.svg?seed=starlight-8' -o /tmp/orbit.svg
 ~~~
 
+## Image rendering
+
+The first visit to the generator or the first uncached PNG or JPEG sets up rendering. SVG output works independently. With `ANALEMMA_RESVG_BINARY=auto`, Analemma tries the following in order.
+
+1. Use a verified executable from `var/tools/` or look for `resvg` on the PHP worker's `PATH`. If needed, download [resvg 0.51.0](https://github.com/linebender/resvg/releases/tag/v0.51.0) for Linux, macOS or Windows on x86-64 or ARM64. Analemma checks the SHA-256 digests of the archive and executable before use. A failed download pauses automatic retries for an hour. PHP must allow subprocesses for this step.
+2. Use the Imagick PHP extension with ImageMagick's librsvg renderer. The built-in MSVG reader can omit layers.
+3. Use PHP GD to draw the static shapes, gradients and embedded PNG layers. This works offline without subprocesses. Fine strokes, gradients and custom SVG features can differ between renderers.
+
+Open `/admin` to see which renderer passed the web worker's image test and why a fallback was needed. Run `php bin/console analemma:setup` to retry immediately and test the CLI environment. PHP-FPM can use different extensions, permissions and paths. For startup and rendering errors, check the PHP error log, which may be forwarded to the Apache error log.
+
 ## First administrator
 
 1. Open `/login`. If `APP_SECRET` is missing, Analemma generates 32 random bytes, writes them as hexadecimal in `var/storage/settings.json` and reuses the value across requests. Read the value on the host as the application owner. Keep this file private.
@@ -79,7 +89,7 @@ Set options in `/admin` or provide them through the environment or `.env.local`.
 
 | Variable | Default and use |
 | --- | --- |
-| `APP_ENV`, `APP_DEBUG` | Ship as `dev` and `0`. Use `prod` and `0` in production. |
+| `APP_ENV`, `APP_DEBUG` | The source checkout uses `dev` and `0`. The upload package uses `prod` and `0`. |
 | `APP_SECRET` | Automatically generated unless supplied. Keep the same value between releases. |
 | `ANALEMMA_PUBLIC_URL` | Empty. Detect the current address for image links. Set an explicit [public address](#public-address) for mail. |
 | `ANALEMMA_DEFAULT_STYLE` | `comet`. Name of a visible supplied or custom style for automatic links. |
@@ -89,7 +99,7 @@ Set options in `/admin` or provide them through the environment or `.env.local`.
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_REDIRECT_URI` | Supply all four to enable [SSO](#openid-connect). |
 | `OIDC_REQUIRE_VERIFIED_EMAIL` | `1`. Controls acceptance of provider assertions without proof of ownership. |
 | `ANALEMMA_UPDATE_CHANNEL`, `ANALEMMA_UPDATE_URL` | `dev` and `https://docs.aavion.dev/versions.json`. See [update checks](#check-for-updates). |
-| `ANALEMMA_RESVG_BINARY` | `resvg` on the process path, or an absolute path to the executable. |
+| `ANALEMMA_RESVG_BINARY` | `auto` enables [automatic setup](#image-rendering). Use `imagick` or `gd` to skip downloads. Use `resvg` or an absolute executable path to require that binary. |
 | `ANALEMMA_CACHE_DIR` | Symfony's application cache directory. An override must point to a writable private directory. |
 | `ANALEMMA_DB_PATH` | `var/storage/analemma.sqlite`. Use a persistent absolute path outside `public/`. |
 
@@ -227,31 +237,38 @@ For an existing account, the guide also describes adding a mandatory **Account C
 
 ## Deploy Analemma
 
-Analemma loads the read-only styles `comet`, `pilot`, `sprout`, `rover` and `orbit` directly from `assets/`. SQLite stores custom styles and personal uploads.
+1. Download the `analemma.zip` artifact for the desired commit from [Checks](https://github.com/orbitrary/analemma/actions/workflows/checks.yml). Extract it with hidden files on a host with the [required PHP extensions](#run-locally). The ZIP already contains production dependencies and settings. Give PHP write access to `var/` and the SQLite directory.
+2. Choose a [web root](#web-root), enable HTTPS and open the site. Complete [administrator setup](#first-administrator). Check the renderer in `/admin` and set the public URL and email transport before enabling public signups.
+3. Open `/avatar.png?seed=deployment-check&size=145` and `/orbit/avatar.jpg?size=145`. Both should return a 145 × 145 image. Check that `/.env`, `/composer.json`, `/bin/composer` and `/var/storage/settings.json` return 403 or 404.
 
-1. Install the [runtime requirements](#run-locally) and allow PHP to launch resvg through `proc_open`. Set `APP_ENV=prod` and `APP_DEBUG=0`. Keep `composer.json`, `config/`, `assets/`, `templates/` and `translations/` in the deployment.
-2. Serve static files from `public/` only. Route other requests, including image URLs, to `public/index.php`. Preserve query parameters and cache headers. Configure HTTPS and allow multipart uploads up to the 10 MiB style limit. Set `upload_max_filesize=10M` and `post_max_size=12M` in the serving PHP configuration and allow at least 12 MiB per request in the web server and reverse proxy. The administration page warns about lower PHP file limits.
-3. Give the application owner write access to `var/` and the SQLite directory. Persist `var/storage/`, any custom database path and active mail templates across deployments. Back up these files together. Settings can contain SMTP and provider credentials. SQLite stores accounts, addresses, password hashes, selected options, uploaded pictures and styles.
-4. Install locked dependencies and clear the Symfony cache under the deployment identity. This also refreshes the validated style packs after an update.
+### Web root
 
-   ~~~sh
-   composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
-   php bin/console cache:clear
-   php bin/console lint:container --resolve-env-vars
-   ~~~
+- **Apache 2.4, project directory**. Enable `mod_rewrite` and allow the project's [root .htaccess](../.htaccess) with `AllowOverride All`. It serves assets from `public/assets/`, blocks private files and sends routes to Symfony. Only use this layout if the server applies the rules. A host that ignores them can expose credentials and account data.
+- **Apache 2.4, public directory**. Set the document root to `public/` and allow [public/.htaccess](../public/.htaccess) to use `FallbackResource /index.php`.
+- **Nginx in front of Apache**. Forward all application requests to Apache, including URLs ending in `.svg`, `.png` and `.jpg`. If Nginx serves static assets itself, limit it to `public/assets/`. Never serve the project directory directly from Nginx.
+- **Other servers**. Serve only `public/` and send missing paths to `public/index.php` with the original query string.
 
-5. Complete [administrator setup](#first-administrator). Configure the public URL and email transport before testing a real account. Set `ANALEMMA_PUBLIC_URL` in the shell to your public address and confirm that the following request returns a 145 × 145 PNG.
+For 10 MiB style uploads, set `upload_max_filesize=10M` and `post_max_size=12M` in the serving PHP configuration and allow at least 12 MiB per request in the web server and reverse proxy. The administration page warns about lower PHP file limits.
 
-   ~~~sh
-   curl -fsSG --data-urlencode "seed=deployment-check-$(date +%s)" \
-     --data 'size=145' "${ANALEMMA_PUBLIC_URL%/}/avatar.png" | file -
-   ~~~
+### Automatic recovery and updates
 
-The `analemma.image_cache` pool stores all three formats for 24 hours. Schedule `php bin/console cache:pool:prune` to remove expired entries. Clear the pool after a rasterizer change. Set a filesystem budget and limit requests to the image routes at the web server if needed. No generated avatar files need to be backed up.
+The upload package checks Composer's startup files before loading Symfony. If one is missing or damaged, it restores `vendor/` from the verified `bin/vendor.zip`. If the archive is unavailable or corrupt, the bundled `bin/composer` installs the versions in `composer.lock`. Only this fallback needs PHP CLI, `proc_open` and network access. Automatic replacement requires write access to the project directory. A normal installation only needs writable application storage.
+
+Analemma verifies the replacement before moving the old tree to `var/vendor-before-repair-*`. If recovery fails, the site returns 503 and retries after a minute. Check the PHP log and replace the package with a fresh copy if needed. Keep `var/storage/`, any custom SQLite database, `.env.local` and active mail templates private and backed up. Preserve these across upgrades. Each new package starts with a fresh Symfony cache.
+
+For a source deployment, set `APP_ENV=prod` and `APP_DEBUG=0`, then run the following under the deployment identity. Source checkouts do not run automatic dependency recovery.
+
+~~~sh
+composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+php bin/console cache:clear
+php bin/console lint:container --resolve-env-vars
+~~~
+
+The `analemma.image_cache` pool stores all three formats for 24 hours. Schedule `php bin/console cache:pool:prune` to remove expired entries. Clear the pool if you replace a renderer in place. Set a filesystem budget and limit requests to the image routes at the web server if needed. No generated avatar files need to be backed up.
 
 ## Run the checks
 
-Run `composer install` from the project root to install the development tools in `vendor/bin/`. If [resvg](#run-locally) is outside your `PATH`, set `ANALEMMA_RESVG_BINARY` to its absolute path in `.env.test.local`. Symfony skips `.env.local` during tests.
+Run `composer install` from the project root to install the development tools in `vendor/bin/`. Tests use GD by default and do not download resvg. Set `ANALEMMA_RESVG_BINARY` to an absolute executable path in `.env.test.local` to test with resvg. Symfony skips `.env.local` during tests.
 
 Run `composer test` for PHPUnit, `composer analyse` for PHPStan or `composer style` for PHP_CodeSniffer. To run just the confirmation tests, use `vendor/bin/phpunit tests/Account/ConfirmationTest.php`. After a Symfony upgrade, clear the test cache before running the suite.
 
@@ -267,3 +284,10 @@ node --check public/assets/analemma.js
 ~~~
 
 `composer check` runs the standalone renderer check, PHPUnit, PHPStan at level 8 and PHP_CodeSniffer with PSR-12. Account tests use in-memory SQLite and a test transport that sends no external mail. OIDC tests use synthetic claims and a mocked provider. The [GitHub Checks workflow](../.github/workflows/checks.yml) runs the checks and audits the locked dependency tree on pushes and pull requests using PHP 8.4, 8.5 and 8.6. It can also be started manually once the workflow is on the default branch.
+
+To reproduce the CI package from the committed tree, use Git, PHP, curl, tar, zip and unzip. The check uses a temporary installation and needs network access for the Composer fallback.
+
+~~~sh
+sh tools/package.sh
+sh tools/check-package.sh dist/analemma.zip
+~~~

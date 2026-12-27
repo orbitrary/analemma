@@ -123,6 +123,19 @@
         <form method="post" action="{{ path('admin_settings') }}" class="workspace-section stack" id="settings">
             <h2>{{ 'admin.settings'|trans }}</h2>
             <p>{{ 'admin.env'|trans }}</p>
+            <p class="{{ renderer.engine == 'unavailable' ? 'notice notice--error' : 'field-hint' }}" data-renderer="{{ renderer.engine }}">
+                {{ ('admin.renderer_' ~ renderer.engine)|trans }}
+            </p>
+            {% if renderer.reasons %}
+                <details class="fold">
+                    <summary>{{ 'admin.renderer_details'|trans }}</summary>
+                    <ul>
+                        {% for reason in renderer.reasons %}
+                            <li>{{ ('admin.diagnostic.' ~ reason)|trans }}</li>
+                        {% endfor %}
+                    </ul>
+                </details>
+            {% endif %}
             {% if missing_mail_url and error != 'error.mail_base' %}
                 <p class="notice notice--error" role="alert">{{ 'error.mail_base'|trans }}</p>
             {% endif %}
@@ -143,6 +156,9 @@
                             {% set field = fields[key] %}
                             <div class="field">
                                 <label for="{{ key }}"><code>{{ key }}</code>{% if field.locked %} · {{ 'admin.locked'|trans }}{% endif %}</label>
+                                {% if key == 'ANALEMMA_RESVG_BINARY' %}
+                                    <span class="field-hint">{{ 'admin.renderer_hint'|trans }}</span>
+                                {% endif %}
                                 {% if field.flag %}
                                     <select name="{{ key }}" id="{{ key }}"{% if field.locked %} disabled{% endif %}>
                                         <option value="1"{% if field.value == '1' %} selected{% endif %}>{{ 'admin.yes'|trans }}</option>

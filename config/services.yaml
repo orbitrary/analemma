@@ -27,6 +27,12 @@ services:
         arguments:
             $binary: '%env(ANALEMMA_RESVG_BINARY)%'
 
+    Orbitrary\Analemma\Rendering\ResvgInstaller:
+        arguments:
+            $directory: '%kernel.project_dir%/var/tools'
+
+    Orbitrary\Analemma\Command\SetupCommand: ~
+
     Orbitrary\Analemma\Web\AvatarController:
         arguments:
             $imageCache: '@analemma.image_cache'

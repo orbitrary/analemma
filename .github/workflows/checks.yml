@@ -19,19 +19,22 @@ jobs:
             - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
               with:
                   php-version: ${{ matrix.php }}
-                  extensions: dom, gd, mbstring, pdo_sqlite, zip
+                  extensions: dom, gd, mbstring, pdo_sqlite, zip${{ matrix.php == '8.5' && ', imagick' || '' }}
                   coverage: none
                   tools: composer:v2
-            - name: Install resvg
-              run: |
-                  cd "$RUNNER_TEMP"
-                  curl -fsSLo resvg.tar.gz https://github.com/linebender/resvg/releases/download/v0.51.0/resvg-linux-x86_64.tar.gz
-                  printf '%s  %s\n' e2a3e1fd663fe4d1bb9569b8080dd86115194a47cdf3462c98bdcb2f1c453bb8 resvg.tar.gz | sha256sum --check
-                  tar -xzf resvg.tar.gz resvg
-                  echo "ANALEMMA_RESVG_BINARY=$RUNNER_TEMP/resvg" >> "$GITHUB_ENV"
             - run: composer validate --strict --no-check-version
             - run: composer install --no-interaction --prefer-dist
             - run: composer audit --locked
+            - name: Exercise automatic resvg setup
+              if: matrix.php == '8.4'
+              run: |
+                  php bin/console analemma:setup
+                  binary=$(find var/tools -name resvg -type f -print -quit)
+                  test -x "$binary"
+                  echo "ANALEMMA_RESVG_BINARY=$PWD/$binary" >> "$GITHUB_ENV"
+            - name: Exercise ImageMagick with GD fallback
+              if: matrix.php == '8.5'
+              run: echo "ANALEMMA_RESVG_BINARY=imagick" >> "$GITHUB_ENV"
             - name: Lint application configuration and assets
               run: |
                   php bin/console lint:container --resolve-env-vars
@@ -39,3 +42,14 @@ jobs:
                   php bin/console lint:yaml config translations .github/workflows
                   node --check public/assets/analemma.js
             - run: composer check
+            - name: Build and verify the upload package
+              if: matrix.php == '8.4'
+              run: |
+                  sh tools/package.sh
+                  sh tools/check-package.sh dist/analemma.zip
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              if: matrix.php == '8.4'
+              with:
+                  path: dist/analemma.zip
+                  archive: false
+                  if-no-files-found: error

@@ -26,5 +26,5 @@ $choices = [
     'prop' => 'none',
 ];
 $source = new ImageSource('svg', $pack->draw($seed, $choices));
-$renderer = new ImageRenderer(new PngRenderer(getenv('ANALEMMA_RESVG_BINARY') ?: 'resvg'));
+$renderer = new ImageRenderer(new PngRenderer(getenv('ANALEMMA_RESVG_BINARY') ?: 'auto'));
 echo $renderer->render($source, $format, 512);

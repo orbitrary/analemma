@@ -6,9 +6,14 @@
 ## Supported versions
 
 > [!IMPORTANT]
-> The Analemma project is in active development. Versions below 1.0.0, including `-dev`,
-> have no maintained release branch. Please report suspected vulnerabilities
+> Analemma is in active development. Versions below 1.0.0, including `-dev`,  
+> have no maintained release branch. Please report suspected vulnerabilities  
 > in the current development build privately.
+
+> [!WARNING]
+> There's no guaranteed backwards compatibility in `dev`-channel!  
+> Behavior might break between builds even if not expected by SemVer version numbers.  
+> Use at your own risk and keep `dev`-builds out of production environments.
 
 | Version | Supported |
 | ------- | --------- |

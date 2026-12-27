@@ -53,7 +53,7 @@ A personal upload takes priority with or without a style in the URL. For a PNG o
 
 ## Run the website
 
-Install PHP 8.2 or newer with DOM, GD (PNG and JPEG), mbstring, OpenSSL, PDO SQLite and ZIP. Install Composer, Symfony CLI and [resvg](https://github.com/linebender/resvg/releases) on your `PATH`.
+Install PHP 8.4.1 or newer with DOM, GD (PNG and JPEG), mbstring, OpenSSL, PDO SQLite and ZIP. Install Composer, Symfony CLI and [resvg](https://github.com/linebender/resvg/releases) on your `PATH`.
 
 ~~~sh
 composer install
@@ -67,6 +67,8 @@ Open the address printed by Symfony CLI. The website supports English and German
 3. Local registration is enabled by default. Before going public, set `ANALEMMA_PUBLIC_URL` and configure [confirmation mail](docs/Web-service.md#confirmation-mail), or disable registration with `ANALEMMA_REGISTRATION=0`.
 
 Analemma caches generated images for up to 24 hours and stores custom styles and personal uploads in SQLite. The [web service guide](docs/Web-service.md) covers deployment, configuration, updates and checks. See [open decisions](docs/Open-decisions.md) for staging work.
+
+Run `composer test` for PHPUnit or `composer check` for the [full checks](docs/Web-service.md#run-the-checks). Composer installs the test tools in `vendor/bin/`.
 
 ## Customize an avatar
 

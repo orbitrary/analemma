@@ -47,7 +47,7 @@ final class ConfirmationTest extends BrowserCase
         $this->register('de');
         $old = $this->confirmationLink(self::EMAIL);
         $this->register('de');
-        $new = $this->confirmationLink(self::EMAIL);
+        $new = $this->confirmationLink(self::EMAIL, expectedCount: 2);
         self::assertNotSame($old, $new);
         $this->client->request('GET', $old);
         self::assertResponseStatusCodeSame(422);
@@ -118,7 +118,7 @@ final class ConfirmationTest extends BrowserCase
         self::assertSame($user->id, $accounts->email('new@example.test')?->id);
 
         $this->register('de', 'expired@example.test');
-        $expired = $this->confirmationLink('expired@example.test');
+        $expired = $this->confirmationLink('expired@example.test', expectedCount: 2);
         self::service(Database::class)->run('UPDATE confirmations SET expires = 0');
         $this->client->request('GET', $expired);
         self::assertResponseStatusCodeSame(422);
@@ -142,7 +142,7 @@ final class ConfirmationTest extends BrowserCase
         self::assertNotNull($linked);
         self::assertSame($original->id, $linked->id);
         self::assertTrue($accounts->accepts($linked, self::PASSWORD));
-        self::assertEmailCount(0);
+        self::assertEmailCount(1, message: 'Signing in again must not send another confirmation.');
     }
 
     public function testLocalRegistrationCanAddAPasswordToTheSameVerifiedSsoAccount(): void
@@ -233,10 +233,11 @@ final class ConfirmationTest extends BrowserCase
         self::assertEmailCount(0);
     }
 
-    private function confirmationLink(string $address): string
+    /** Symfony 8.2 retains mail from every request in the same test. */
+    private function confirmationLink(string $address, int $expectedCount = 1): string
     {
-        self::assertEmailCount(1);
-        $email = self::getMailerMessage();
+        self::assertEmailCount($expectedCount);
+        $email = self::getMailerMessage($expectedCount - 1);
         self::assertInstanceOf(Email::class, $email);
         self::assertEmailAddressContains($email, 'To', $address);
         self::assertEmailHtmlBodyContains($email, 'Bestätige');

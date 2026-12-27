@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### v0.2.3
+
+#### Changed
+
+- Upgrade the web service to Symfony 8.2 and require PHP 8.4.1 or later. The standalone Comet renderer still works on PHP 8.0.
+- Run the test suite with PHPUnit 13 and check PHP 8.4, 8.5 and 8.6 in CI. Confirmation tests now account for emails retained across requests by Symfony 8.2.
+
 ### v0.2.2
 
 #### Changed

@@ -47,7 +47,7 @@ An address or alias resolves to its owner's uploaded picture or saved generator 
 
 ## Run locally
 
-Install PHP 8.2 or newer with DOM, GD with PNG and JPEG support, mbstring, OpenSSL, PDO SQLite and ZIP. Install Composer, Symfony CLI and the [resvg executable](https://github.com/linebender/resvg/releases). Use resvg 0.51.0 to match CI. Put it on the PHP worker's `PATH` or set `ANALEMMA_RESVG_BINARY` to its absolute path.
+Install PHP 8.4.1 or newer with DOM, GD with PNG and JPEG support, mbstring, OpenSSL, PDO SQLite and ZIP. Install Composer, Symfony CLI and the [resvg executable](https://github.com/linebender/resvg/releases). Use resvg 0.51.0 to match CI. Put it on the PHP worker's `PATH` or set `ANALEMMA_RESVG_BINARY` to its absolute path.
 
 ~~~sh
 composer install
@@ -159,9 +159,9 @@ ANALEMMA_UPDATE_CHANNEL=dev
 ANALEMMA_UPDATE_URL=https://docs.aavion.dev/versions.json
 ~~~
 
-For example, version 0.2.2 on the dev channel appends `?check=Analemma__v0.2.2-dev` to the URL. The query contains only the project name, installed version and channel. The image endpoints and standalone generator work independently of the feed.
+For example, version 0.2.3 on the dev channel appends `?check=Analemma__v0.2.3-dev` to the URL. The query contains only the project name, installed version and channel. The image endpoints and standalone generator work independently of the feed.
 
-- Set `ANALEMMA_UPDATE_CHANNEL=stable` or leave the value empty to query the stable release (for example, `Analemma__v0.2.2`). The channel is independent of `APP_ENV`.
+- Set `ANALEMMA_UPDATE_CHANNEL=stable` or leave the value empty to query the stable release (for example, `Analemma__v0.2.3`). The channel is independent of `APP_ENV`.
 - Set `ANALEMMA_UPDATE_URL` to the new HTTPS endpoint without the `check` parameter when it is ready. An empty value disables checks. Use the same schema 1 format as Asterism. The feed must identify the project as `Analemma`.
 - Automatic checks share a result for eight hours. Manual checks share a result for 30 seconds. On failure, the site keeps the last known release and retries automatically on the next visit after five minutes. An unknown project is a failed check.
 
@@ -251,6 +251,10 @@ The `analemma.image_cache` pool stores all three formats for 24 hours. Schedule 
 
 ## Run the checks
 
+Run `composer install` from the project root to install the development tools in `vendor/bin/`. If [resvg](#run-locally) is outside your `PATH`, set `ANALEMMA_RESVG_BINARY` to its absolute path in `.env.test.local`. Symfony skips `.env.local` during tests.
+
+Run `composer test` for PHPUnit, `composer analyse` for PHPStan or `composer style` for PHP_CodeSniffer. To run just the confirmation tests, use `vendor/bin/phpunit tests/Account/ConfirmationTest.php`. After a Symfony upgrade, clear the test cache before running the suite.
+
 ~~~sh
 composer validate --strict --no-check-version
 composer audit --locked
@@ -262,4 +266,4 @@ php bin/console lint:yaml config translations .github/workflows
 node --check public/assets/analemma.js
 ~~~
 
-`composer check` runs the standalone renderer check, PHPUnit, PHPStan at level 8 and PHP_CodeSniffer with PSR-12. Raster tests use resvg and GD. Account tests use in-memory SQLite and a test transport that sends no external mail. OIDC tests use synthetic claims and a mocked provider. The [GitHub Checks workflow](../.github/workflows/checks.yml) runs the checks and audits the locked dependency tree on pushes and pull requests using PHP 8.2, 8.5 and 8.6. It can also be started manually once the workflow is on the default branch.
+`composer check` runs the standalone renderer check, PHPUnit, PHPStan at level 8 and PHP_CodeSniffer with PSR-12. Account tests use in-memory SQLite and a test transport that sends no external mail. OIDC tests use synthetic claims and a mocked provider. The [GitHub Checks workflow](../.github/workflows/checks.yml) runs the checks and audits the locked dependency tree on pushes and pull requests using PHP 8.4, 8.5 and 8.6. It can also be started manually once the workflow is on the default branch.

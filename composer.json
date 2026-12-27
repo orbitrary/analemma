@@ -1,10 +1,10 @@
 {
     "name": "orbitrary/analemma",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "description": "Analemma generates avatars from text, email addresses and custom SVG and PNG layers.",
     "license": "MIT",
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.4.1",
         "ext-dom": "*",
         "ext-gd": "*",
         "ext-mbstring": "*",
@@ -13,24 +13,24 @@
         "ext-pdo_sqlite": "*",
         "ext-zip": "*",
         "firebase/php-jwt": "^7.3",
-        "symfony/console": "7.4.*",
-        "symfony/dotenv": "7.4.*",
-        "symfony/framework-bundle": "7.4.*",
-        "symfony/http-client": "7.4.*",
-        "symfony/mailer": "7.4.*",
-        "symfony/process": "7.4.*",
-        "symfony/runtime": "7.4.*",
-        "symfony/security-csrf": "7.4.*",
-        "symfony/translation": "7.4.*",
-        "symfony/twig-bundle": "7.4.*",
-        "symfony/yaml": "7.4.*"
+        "symfony/console": "^8.2",
+        "symfony/dotenv": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-client": "^8.2",
+        "symfony/mailer": "^8.2",
+        "symfony/process": "^8.2",
+        "symfony/runtime": "^8.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/yaml": "^8.2"
     },
     "require-dev": {
-        "phpstan/phpstan": "^2.1",
-        "phpunit/phpunit": "^11.5",
-        "squizlabs/php_codesniffer": "^4.0",
-        "symfony/browser-kit": "7.4.*",
-        "symfony/css-selector": "7.4.*"
+        "phpstan/phpstan": "*",
+        "phpunit/phpunit": "*",
+        "squizlabs/php_codesniffer": "*",
+        "symfony/browser-kit": "^8.2",
+        "symfony/css-selector": "^8.2"
     },
     "autoload": {
         "classmap": ["src/Avatar.php", "src/AvatarCatalog.php"],
@@ -48,7 +48,7 @@
             "symfony/runtime": true
         },
         "platform": {
-            "php": "8.2.31"
+            "php": "8.4.1"
         },
         "sort-packages": true
     },
